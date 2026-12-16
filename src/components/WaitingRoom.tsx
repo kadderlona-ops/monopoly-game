@@ -6,6 +6,7 @@ import { soundManager } from '../utils/audio';
 import { AvatarBadge } from './AvatarBadge';
 import { BrandMark } from './BrandMark';
 import { ThemeLangControls } from './ThemeLangControls';
+import { TokenBadge } from './TokenBadge';
 
 interface WaitingRoomProps {
   t: TranslationBundle;
@@ -67,8 +68,8 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
   const inviteUrl = `${window.location.origin}/?room=${room.code}`;
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] dark:bg-[#0A1124] text-slate-900 dark:text-[#F8FAFC]">
-      <header className="border-b border-slate-200 dark:border-[#243258] bg-[#FFFDF9] dark:bg-[#101B36]">
+    <div className="min-h-screen bg-[#F3F6FB] dark:bg-[#10172A] text-[#10172A] dark:text-[#FFF8EA]">
+      <header className="border-b border-[#DCE3F0] dark:border-[#27355A] bg-[#FFF8EA] dark:bg-[#0B1120]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BrandMark className="w-8 h-8" />
@@ -88,7 +89,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
             <button
               type="button"
               onClick={() => void onLeaveRoom()}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#243258] text-xs font-semibold text-[#FB7185] hover:bg-[#FB7185]/10 flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl border border-[#DCE3F0] dark:border-[#27355A] text-xs font-semibold text-[#FF786F] hover:bg-[#FF786F]/10 flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t.waiting.leaveRoom}</span>
@@ -99,18 +100,18 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         {error && (
-          <div role="alert" className="rounded-xl px-4 py-3 bg-[#FB7185]/10 border border-[#FB7185]/35 text-sm text-[#FB7185]">
+          <div role="alert" className="rounded-xl px-4 py-3 bg-[#FF786F]/12 border border-[#FF786F]/40 text-sm text-[#FF786F]">
             {error}
           </div>
         )}
 
         {/* Room Code & Invite */}
-        <div className="rounded-2xl bg-[#FFFDF9] dark:bg-[#101B36] border border-slate-200 dark:border-[#243258] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div className="rounded-2xl bg-[#FFF8EA] dark:bg-[#18223D] border border-[#DCE3F0] dark:border-[#27355A] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
           <div>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {t.waiting.roomCode}
             </span>
-            <div className="text-3xl font-bold font-mono tracking-[0.2em] text-[#7C3AED] dark:text-[#F5C451] mt-1">
+            <div className="text-3xl font-bold font-mono tracking-[0.2em] text-[#6941C6] dark:text-[#F4C76B] mt-1">
               {room.code}
             </div>
           </div>
@@ -119,24 +120,24 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
             <button
               type="button"
               onClick={() => void copyText(room.code, 'code')}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#243258] hover:border-[#06B6D4] text-xs font-semibold flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-[#DCE3F0] dark:border-[#27355A] hover:border-[#24D6C5] text-xs font-semibold flex items-center gap-2 cursor-pointer"
             >
-              {copiedCode ? <Check className="w-4 h-4 text-[#10B981]" /> : <Copy className="w-4 h-4" />}
+              {copiedCode ? <Check className="w-4 h-4 text-[#17B890]" /> : <Copy className="w-4 h-4" />}
               <span>{copiedCode ? t.waiting.copied : t.waiting.copyCode}</span>
             </button>
             <button
               type="button"
               onClick={() => void copyText(inviteUrl, 'invite')}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-[#162449] hover:bg-slate-700 dark:hover:bg-[#1D3061] text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#10172A] dark:bg-[#27355A] hover:brightness-110 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
             >
-              {copiedInvite ? <Check className="w-4 h-4 text-[#10B981]" /> : <Link2 className="w-4 h-4" />}
+              {copiedInvite ? <Check className="w-4 h-4 text-[#17B890]" /> : <Link2 className="w-4 h-4" />}
               <span>{copiedInvite ? t.waiting.copied : t.waiting.copyInvite}</span>
             </button>
           </div>
         </div>
 
         {/* Players List */}
-        <div className="rounded-2xl bg-[#FFFDF9] dark:bg-[#101B36] border border-slate-200 dark:border-[#243258] p-6 space-y-5 shadow-sm">
+        <div className="rounded-2xl bg-[#FFF8EA] dark:bg-[#18223D] border border-[#DCE3F0] dark:border-[#27355A] p-6 space-y-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="text-lg font-bold">
               {t.waiting.playersTitle} ({room.players.length}/{room.maxPlayers})
@@ -155,9 +156,9 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
                     setBusy(false);
                   }
                 }}
-                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-[#243258] hover:border-[#10B981] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#DCE3F0] dark:border-[#27355A] hover:border-[#17B890] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
-                <Cpu className="w-3.5 h-3.5 text-[#10B981]" />
+                <Cpu className="w-3.5 h-3.5 text-[#17B890]" />
                 <span>{t.waiting.addBot}</span>
               </button>
             )}
@@ -167,17 +168,18 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
             {room.players.map((p) => (
               <div
                 key={p.id}
-                className="rounded-xl p-4 border border-slate-200 dark:border-[#243258] bg-slate-50 dark:bg-[#0A1124] flex items-center justify-between gap-3"
+                className="rounded-xl p-4 border border-[#DCE3F0] dark:border-[#27355A] bg-white dark:bg-[#10172A] flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <AvatarBadge avatarId={p.avatarId} color={p.color} nickname={p.nickname} size="md" />
+                  <TokenBadge tokenId={p.tokenId} color={p.color} size="sm" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="font-bold text-sm truncate">{p.nickname}</span>
-                      {p.isHost && <Crown className="w-3.5 h-3.5 text-[#F5C451] shrink-0" />}
-                      {p.isBot && <Cpu className="w-3.5 h-3.5 text-[#10B981] shrink-0" />}
+                      {p.isHost && <Crown className="w-3.5 h-3.5 text-[#F4C76B] shrink-0" />}
+                      {p.isBot && <Cpu className="w-3.5 h-3.5 text-[#17B890] shrink-0" />}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-[#94A3B8] flex items-center gap-1.5">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                       <span>
                         {p.isHost
                           ? t.waiting.hostBadge
@@ -190,7 +192,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
                       {!p.connected && !p.isBot && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-amber-500">{t.waiting.offlineBadge}</span>
+                          <span className="text-[#F4C76B]">{t.waiting.offlineBadge}</span>
                         </>
                       )}
                     </div>
@@ -202,7 +204,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
                     type="button"
                     aria-label={`${t.waiting.removeBot} ${p.nickname}`}
                     onClick={() => void onRemoveBot(p.id)}
-                    className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                    className="p-2 rounded-lg text-slate-400 hover:text-[#FF786F] hover:bg-[#FF786F]/10 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -212,7 +214,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
           </div>
 
           {/* Action Bar */}
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800">
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-[#DCE3F0] dark:border-[#27355A]">
             {!isHost && me ? (
               <button
                 type="button"
@@ -229,14 +231,14 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
                 }}
                 className={`px-6 py-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
                   me.isReady
-                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
-                    : 'bg-[#10B981] hover:bg-emerald-500 text-white'
+                    ? 'bg-slate-200 dark:bg-[#27355A] text-slate-800 dark:text-[#FFF8EA]'
+                    : 'bg-[#17B890] hover:brightness-110 text-white'
                 }`}
               >
                 {me.isReady ? t.waiting.unready : t.waiting.readyUp}
               </button>
             ) : (
-              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {room.players.length < 2
                   ? t.waiting.needTwoPlayers
                   : !allReady
@@ -259,7 +261,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
                     setBusy(false);
                   }
                 }}
-                className="px-7 py-3 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] hover:brightness-110 disabled:opacity-40 text-white text-sm font-bold flex items-center gap-2 cursor-pointer"
+                className="px-7 py-3 rounded-xl bg-gradient-to-r from-[#6941C6] via-[#3987FF] to-[#24D6C5] hover:brightness-110 disabled:opacity-40 text-white text-sm font-bold flex items-center gap-2 cursor-pointer shadow-md"
               >
                 <Play className="w-4 h-4" />
                 <span>{t.waiting.startGame}</span>

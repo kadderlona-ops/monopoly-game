@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { ChatMessage, GameState, PlayerState, RoomSummary } from '../shared/types';
+import { ChatMessage, GameState, PlayerState, RoomSummary, TokenType } from '../shared/types';
 
 export interface StoredGuest {
   guestId: string;
   tokenHash: string;
   nickname: string;
   avatarId: string;
+  tokenId?: TokenType;
   color: string;
   createdAt: number;
   lastSeen: number;
@@ -17,6 +18,7 @@ export interface RoomPlayerRecord {
   id: string;
   nickname: string;
   avatarId: string;
+  tokenId?: TokenType;
   color: string;
   isBot: boolean;
   isHost: boolean;
@@ -98,14 +100,21 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_chat_room ON chat_messages(room_id, created_at);
 `);
 
+try {
+  db.exec('ALTER TABLE guest_sessions ADD COLUMN token_id TEXT');
+} catch {
+  // Column already exists
+}
+
 export function saveGuestSession(guest: StoredGuest): void {
   const stmt = db.prepare(`
-    INSERT INTO guest_sessions (guest_id, token_hash, nickname, avatar_id, color, created_at, last_seen)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO guest_sessions (guest_id, token_hash, nickname, avatar_id, token_id, color, created_at, last_seen)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(guest_id) DO UPDATE SET
       token_hash = excluded.token_hash,
       nickname = excluded.nickname,
       avatar_id = excluded.avatar_id,
+      token_id = excluded.token_id,
       color = excluded.color,
       last_seen = excluded.last_seen
   `);
@@ -114,6 +123,7 @@ export function saveGuestSession(guest: StoredGuest): void {
     guest.tokenHash,
     guest.nickname,
     guest.avatarId,
+    guest.tokenId ?? 'car',
     guest.color,
     guest.createdAt,
     guest.lastSeen
@@ -130,6 +140,7 @@ export function getGuestSession(guestId: string): StoredGuest | null {
     tokenHash: String(row.token_hash),
     nickname: String(row.nickname),
     avatarId: String(row.avatar_id),
+    tokenId: (row.token_id ? String(row.token_id) : 'car') as TokenType,
     color: String(row.color),
     createdAt: Number(row.created_at),
     lastSeen: Number(row.last_seen),

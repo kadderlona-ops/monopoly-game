@@ -18,7 +18,7 @@ export const ThemeLangControls: React.FC<ThemeLangControlsProps> = ({
 }) => {
   return (
     <div className="flex items-center gap-2">
-      <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-[#243258] bg-[#FFFDF9] dark:bg-[#101B36] p-1">
+      <div className="flex items-center gap-1 rounded-lg border border-[#DCE3F0] dark:border-[#27355A] bg-[#FFF8EA] dark:bg-[#18223D] p-1">
         <Globe className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 mx-1.5" aria-hidden="true" />
         {(['en', 'fr', 'ar'] as Language[]).map((lang) => (
           <button
@@ -31,8 +31,8 @@ export const ThemeLangControls: React.FC<ThemeLangControlsProps> = ({
             }}
             className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               language === lang
-                ? 'bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-gradient-to-r from-[#6941C6] to-[#3987FF] text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:text-[#10172A] dark:hover:text-[#FFF8EA]'
             }`}
           >
             {lang.toUpperCase()}
@@ -48,9 +48,9 @@ export const ThemeLangControls: React.FC<ThemeLangControlsProps> = ({
           onToggleTheme();
         }}
         aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-        className="p-2 rounded-lg border border-slate-200 dark:border-[#243258] bg-[#FFFDF9] dark:bg-[#101B36] text-slate-700 dark:text-[#F8FAFC] hover:border-[#06B6D4] transition-colors cursor-pointer"
+        className="p-2 rounded-lg border border-[#DCE3F0] dark:border-[#27355A] bg-[#FFF8EA] dark:bg-[#18223D] text-[#10172A] dark:text-[#FFF8EA] hover:border-[#24D6C5] transition-colors cursor-pointer"
       >
-        {theme === 'dark' ? <Sun className="w-4 h-4 text-[#F5C451]" /> : <Moon className="w-4 h-4 text-[#7C3AED]" />}
+        {theme === 'dark' ? <Sun className="w-4 h-4 text-[#F4C76B]" /> : <Moon className="w-4 h-4 text-[#6941C6]" />}
       </button>
     </div>
   );

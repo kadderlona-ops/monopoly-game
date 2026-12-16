@@ -1,25 +1,37 @@
-import { BoardSpace, ColorGroup } from './types';
+import { BoardSpace, ColorGroup, Language, TokenType } from './types';
 
 export const COLOR_GROUP_HEX: Record<ColorGroup, string> = {
   brown: '#92400E',
-  lightblue: '#06B6D4',
+  lightblue: '#24D6C5',
   pink: '#EC4899',
   orange: '#F97316',
-  red: '#F43F5E',
-  yellow: '#F5C451',
-  green: '#10B981',
-  darkblue: '#3B82F6',
+  red: '#FF786F',
+  yellow: '#F4C76B',
+  green: '#17B890',
+  darkblue: '#3987FF',
   railroad: '#64748B',
-  utility: '#7C3AED',
+  utility: '#6941C6',
 };
 
 export const PLAYER_COLORS = [
-  { id: 'turquoise', hex: '#06B6D4', label: { en: 'Turquoise', fr: 'Turquoise', ar: 'فيروزي' } },
-  { id: 'purple', hex: '#7C3AED', label: { en: 'Royal Purple', fr: 'Pourpre Royal', ar: 'أرجواني ملكي' } },
-  { id: 'emerald', hex: '#10B981', label: { en: 'Emerald', fr: 'Émeraude', ar: 'زمردي' } },
-  { id: 'gold', hex: '#F5C451', label: { en: 'Golden Amber', fr: 'Or Ambré', ar: 'ذهبي دافئ' } },
-  { id: 'coral', hex: '#FB7185', label: { en: 'Coral Rose', fr: 'Corail Rose', ar: 'مرجاني' } },
-  { id: 'cobalt', hex: '#3B82F6', label: { en: 'Midnight Cobalt', fr: 'Cobalt Nuit', ar: 'أزرق كوبالت' } },
+  { id: 'turquoise', hex: '#24D6C5', label: { en: 'Turquoise', fr: 'Turquoise', ar: 'فيروزي' } },
+  { id: 'purple', hex: '#6941C6', label: { en: 'Royal Purple', fr: 'Pourpre Royal', ar: 'أرجواني ملكي' } },
+  { id: 'emerald', hex: '#17B890', label: { en: 'Emerald', fr: 'Émeraude', ar: 'زمردي' } },
+  { id: 'gold', hex: '#F4C76B', label: { en: 'Warm Gold', fr: 'Or Chaud', ar: 'ذهبي دافئ' } },
+  { id: 'coral', hex: '#FF786F', label: { en: 'Coral', fr: 'Corail', ar: 'مرجاني' } },
+  { id: 'cobalt', hex: '#3987FF', label: { en: 'Electric Blue', fr: 'Bleu Électrique', ar: 'أزرق كهربائي' } },
+];
+
+export const TOKEN_OPTIONS: Array<{
+  id: TokenType;
+  label: Record<Language, string>;
+}> = [
+  { id: 'car', label: { en: 'Grand Prix Car', fr: 'Voiture GT', ar: 'سيارة سباق' } },
+  { id: 'tophat', label: { en: 'Top Hat', fr: 'Chapeau Haut', ar: 'القبعة الملكية' } },
+  { id: 'ship', label: { en: 'Voyager Ship', fr: 'Navire', ar: 'السفينة' } },
+  { id: 'dog', label: { en: 'Lucky Hound', fr: 'Chien Fidèle', ar: 'الكلب الوفي' } },
+  { id: 'rocket', label: { en: 'Orbital Rocket', fr: 'Fusée', ar: 'الصاروخ' } },
+  { id: 'crown', label: { en: 'Imperial Crown', fr: 'Couronne', ar: 'التاج' } },
 ];
 
 export const AVATAR_OPTIONS = [

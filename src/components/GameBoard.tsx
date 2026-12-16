@@ -25,6 +25,8 @@ interface GameBoardProps {
   reducedMotion?: boolean;
   justPurchasedSpace?: number | null;
   hoppingPlayerIds?: Record<string, boolean>;
+  canSwitchTo3D?: boolean;
+  onToggle3DMode?: () => void;
   onSelectSpace: (space: BoardSpace) => void;
   onRollDice: () => void;
   onBuyProperty: () => void;
@@ -62,6 +64,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   reducedMotion = false,
   justPurchasedSpace = null,
   hoppingPlayerIds = {},
+  canSwitchTo3D = false,
+  onToggle3DMode,
   onSelectSpace,
   onRollDice,
   onBuyProperty,
@@ -112,38 +116,51 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     const cls = 'w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0';
     switch (space.type) {
       case 'go':
-        return <ArrowUpLeft className={`${cls} text-emerald-500`} />;
+        return <ArrowUpLeft className={`${cls} text-[#17B890]`} />;
       case 'railroad':
         return <TrainFront className={`${cls} text-slate-500 dark:text-slate-300`} />;
       case 'utility':
-        return <Zap className={`${cls} text-[#7C3AED]`} />;
+        return <Zap className={`${cls} text-[#6941C6]`} />;
       case 'chance':
-        return <Sparkles className={`${cls} text-[#F5C451]`} />;
+        return <Sparkles className={`${cls} text-[#F4C76B]`} />;
       case 'community':
-        return <Briefcase className={`${cls} text-[#06B6D4]`} />;
+        return <Briefcase className={`${cls} text-[#24D6C5]`} />;
       case 'tax':
-        return <BadgeDollarSign className={`${cls} text-[#FB7185]`} />;
+        return <BadgeDollarSign className={`${cls} text-[#FF786F]`} />;
       case 'jail':
-        return <Lock className={`${cls} text-amber-500`} />;
+        return <Lock className={`${cls} text-[#F4C76B]`} />;
       case 'freeparking':
-        return <Anchor className={`${cls} text-[#10B981]`} />;
+        return <Anchor className={`${cls} text-[#17B890]`} />;
       case 'gotojail':
-        return <Lock className={`${cls} text-[#FB7185]`} />;
+        return <Lock className={`${cls} text-[#FF786F]`} />;
       default:
         return null;
     }
   };
 
   return (
-    <div
-      dir="ltr"
-      data-testid="monopoly-board"
-      className="w-full max-w-[710px] aspect-square mx-auto rounded-2xl border-2 border-slate-300 dark:border-[#243258] bg-gradient-to-br from-[#E7EEF8] to-[#DCE5F2] dark:from-[#0C142B] dark:to-[#111C3D] p-1 sm:p-1.5 shadow-[0_20px_50px_rgba(6,11,24,0.45)] grid gap-[2px] select-none"
-      style={{
-        gridTemplateColumns: '1.42fr repeat(9, minmax(0, 1fr)) 1.42fr',
-        gridTemplateRows: '1.42fr repeat(9, minmax(0, 1fr)) 1.42fr',
-      }}
-    >
+    <div className="w-full space-y-2">
+      {canSwitchTo3D && onToggle3DMode && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            data-testid="toggle-2d-3d-btn"
+            onClick={onToggle3DMode}
+            className="px-3 py-1.5 rounded-xl bg-[#FFF8EA] dark:bg-[#18223D] border border-[#DCE3F0] dark:border-[#27355A] hover:border-[#24D6C5] text-xs font-bold cursor-pointer"
+          >
+            {t.view3D}
+          </button>
+        </div>
+      )}
+      <div
+        dir="ltr"
+        data-testid="monopoly-board"
+        className="w-full max-w-[710px] aspect-square mx-auto rounded-2xl border-2 border-[#DCE3F0] dark:border-[#27355A] bg-gradient-to-br from-[#F3F6FB] to-[#DCE3F0] dark:from-[#0B1120] dark:to-[#18223D] p-1 sm:p-1.5 shadow-[0_20px_50px_rgba(11,17,32,0.45)] grid gap-[2px] select-none"
+        style={{
+          gridTemplateColumns: '1.42fr repeat(9, minmax(0, 1fr)) 1.42fr',
+          gridTemplateRows: '1.42fr repeat(9, minmax(0, 1fr)) 1.42fr',
+        }}
+      >
       {BOARD_SPACES.map((space) => {
         const placement = getGridPlacement(space.index);
         const prop = state.properties[space.index];
@@ -479,13 +496,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             <button
               type="button"
               onClick={onEndTurn}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C451] to-[#F59E0B] hover:brightness-105 text-[#0B1426] text-xs sm:text-sm font-extrabold shadow-md cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F4C76B] to-[#F59E0B] hover:brightness-105 text-[#10172A] text-xs sm:text-sm font-extrabold shadow-md cursor-pointer"
             >
               {t.endTurn}
             </button>
           )}
         </div>
       </div>
+    </div>
     </div>
   );
 };

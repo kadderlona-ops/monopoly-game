@@ -6,10 +6,16 @@
     --font-display: 'Cinzel', 'Plus Jakarta Sans', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    --surface-bg-light: #f4f7fb;
-    --surface-card-light: #fffdf9;
-    --surface-bg-dark: #0a1124;
-    --surface-card-dark: #101b36;
+    --surface-bg-light: #f3f6fb;
+    --surface-card-light: #fff8ea;
+    --surface-bg-dark: #10172a;
+    --surface-card-dark: #18223d;
+    --accent-purple: #6941c6;
+    --accent-blue: #3987ff;
+    --accent-turquoise: #24d6c5;
+    --accent-emerald: #17b890;
+    --accent-gold: #f4c76b;
+    --accent-coral: #ff786f;
   }
 
   html {

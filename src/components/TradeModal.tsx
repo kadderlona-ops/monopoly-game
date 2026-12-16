@@ -190,7 +190,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#060B18]/80 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#0B1120]/84"
       role="dialog"
       aria-modal="true"
       aria-label={counteringTrade ? t.counterOfferTitle : t.tradeTitle}
@@ -198,12 +198,12 @@ export const TradeModal: React.FC<TradeModalProps> = ({
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-3xl rounded-2xl bg-[#FFFDF9] dark:bg-[#101B36] border border-slate-200 dark:border-[#243258] shadow-2xl p-4 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-3xl rounded-2xl bg-[#FFF8EA] dark:bg-[#10172A] border border-[#DCE3F0] dark:border-[#27355A] shadow-2xl p-4 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#06B6D4] flex items-center justify-center text-white shrink-0 shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6941C6] to-[#3987FF] flex items-center justify-center text-white shrink-0 shadow-md">
               <ArrowLeftRight className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -698,7 +698,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
             <button
               type="submit"
               disabled={!partnerId || !hasAnyItem || isPhaseLocked}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] hover:brightness-110 disabled:opacity-40 text-white text-xs font-bold cursor-pointer shadow-md"
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6941C6] to-[#3987FF] hover:brightness-110 disabled:opacity-40 text-white text-xs font-bold cursor-pointer shadow-md"
             >
               {counteringTrade ? t.sendCounterBtn : t.sendTrade}
             </button>

@@ -37,6 +37,7 @@ export interface TranslationBundle {
     nicknameLabel: string;
     nicknamePlaceholder: string;
     avatarLabel: string;
+    tokenLabel: string;
     colorLabel: string;
     confirm: string;
     recoverNotice: string;
@@ -198,6 +199,52 @@ export interface TranslationBundle {
     tradeEmptyHint: string;
     exchangeSummary: string;
     tradeLockedPhase: string;
+    zoomIn: string;
+    zoomOut: string;
+    resetCamera: string;
+    rotateCamera: string;
+    view3D: string;
+    view2D: string;
+    qualityLabel: string;
+    qualityLow: string;
+    qualityMedium: string;
+    qualityHigh: string;
+    webglFallbackNote: string;
+    mobilePortfolio: string;
+    mobileChat: string;
+    mobileFeed: string;
+    smartActionHint: string;
+  };
+  progression: {
+    openBtn: string;
+    modalTitle: string;
+    localNotice: string;
+    tabStats: string;
+    tabAchievements: string;
+    tabCustomize: string;
+    gamesPlayed: string;
+    gamesWon: string;
+    winRate: string;
+    bestNetWorth: string;
+    totalEarned: string;
+    fastestWin: string;
+    propertiesBought: string;
+    doublesRolled: string;
+    unlockedLabel: string;
+    lockedLabel: string;
+    diceSkinsHeading: string;
+    boardThemesHeading: string;
+    titlesHeading: string;
+    equippedBadge: string;
+    equipBtn: string;
+    unlockBanner: string;
+    skinNames: Record<'ivory_classic' | 'royal_amethyst' | 'emerald_jade' | 'obsidian_gold', string>;
+    boardNames: Record<'royal_navy' | 'emerald_club' | 'ivory_marble', string>;
+    titleNames: Record<'rookie_mogul' | 'district_baron' | 'rail_tycoon' | 'imperial_magnate' | 'grand_champion', string>;
+    achievements: Record<
+      'first_property' | 'first_victory' | 'property_king' | 'lucky_roller' | 'millionaire' | 'comeback_master',
+      { title: string; desc: string }
+    >;
   };
   results: {
     victory: string;
@@ -319,6 +366,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       nicknameLabel: 'Nickname',
       nicknamePlaceholder: 'e.g. GrandTycoon',
       avatarLabel: 'Select Avatar',
+      tokenLabel: '3D Board Token',
       colorLabel: 'Token Color',
       confirm: 'Enter Lobby',
       recoverNotice: 'Returning guest session restored',
@@ -480,6 +528,71 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       tradeEmptyHint: 'Select at least one property, Pardon card, or cash amount to send an offer.',
       exchangeSummary: 'Live Exchange Preview',
       tradeLockedPhase: 'Finish the active auction or debt settlement before sending a trade.',
+      zoomIn: 'Zoom In',
+      zoomOut: 'Zoom Out',
+      resetCamera: 'Reset View',
+      rotateCamera: 'Rotate 90°',
+      view3D: '3D Board',
+      view2D: '2D Classic',
+      qualityLabel: 'Graphics',
+      qualityLow: 'Low',
+      qualityMedium: 'Medium',
+      qualityHigh: 'High',
+      webglFallbackNote: '3D graphics unavailable on this device — using 2D Tabletop view.',
+      mobilePortfolio: 'Players & Deeds',
+      mobileChat: 'Chat',
+      mobileFeed: 'Feed',
+      smartActionHint: 'Tap any board tile to inspect rent, build houses, or mortgage.',
+    },
+    progression: {
+      openBtn: 'Career & Skins',
+      modalTitle: 'Tycoon Career & Vault',
+      localNotice: 'Stats, achievements, and unlocks are saved locally in this guest browser.',
+      tabStats: 'Career Stats',
+      tabAchievements: 'Achievements',
+      tabCustomize: 'Customize',
+      gamesPlayed: 'Matches Played',
+      gamesWon: 'Victories',
+      winRate: 'Win Rate',
+      bestNetWorth: 'Best Net Worth',
+      totalEarned: 'Total Earnings',
+      fastestWin: 'Fastest Win',
+      propertiesBought: 'Properties Bought',
+      doublesRolled: 'Doubles Rolled',
+      unlockedLabel: 'Unlocked',
+      lockedLabel: 'Locked',
+      diceSkinsHeading: '3D Dice Finishes',
+      boardThemesHeading: '3D Board Editions',
+      titlesHeading: 'Player Titles',
+      equippedBadge: 'Equipped',
+      equipBtn: 'Equip',
+      unlockBanner: 'Achievement Unlocked!',
+      skinNames: {
+        ivory_classic: 'Classic Ivory',
+        royal_amethyst: 'Royal Amethyst',
+        emerald_jade: 'Emerald Jade',
+        obsidian_gold: 'Obsidian Gold',
+      },
+      boardNames: {
+        royal_navy: 'Midnight Royal',
+        emerald_club: 'Emerald Club',
+        ivory_marble: 'Ivory Marble',
+      },
+      titleNames: {
+        rookie_mogul: 'Rising Broker',
+        district_baron: 'District Baron',
+        rail_tycoon: 'Railroad Tycoon',
+        imperial_magnate: 'Imperial Magnate',
+        grand_champion: 'Grand Champion',
+      },
+      achievements: {
+        first_property: { title: 'First Property', desc: 'Acquire your first deed on the board.' },
+        lucky_roller: { title: 'Lucky Roller', desc: 'Roll 3 career doubles across matches.' },
+        first_victory: { title: 'First Victory', desc: 'Win a match against rivals or AI.' },
+        property_king: { title: 'Property King', desc: 'Own 8 or more properties in a single match.' },
+        millionaire: { title: 'Millionaire', desc: 'Reach $3,500+ total net worth in a match.' },
+        comeback_master: { title: 'Comeback Master', desc: 'Win a match after dropping below $600 net worth.' },
+      },
     },
     results: {
       victory: 'Empire Secured',
@@ -608,6 +721,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       nicknameLabel: 'Pseudo',
       nicknamePlaceholder: 'ex. GrandStratège',
       avatarLabel: 'Choisir un Avatar',
+      tokenLabel: 'Pion 3D sur le Plateau',
       colorLabel: 'Couleur du Pion',
       confirm: 'Entrer dans le Salon',
       recoverNotice: 'Session invité précédente restaurée',
@@ -769,6 +883,71 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       tradeEmptyHint: 'Ajoutez au moins une propriété, une carte Grâce ou un montant.',
       exchangeSummary: 'Aperçu de l’Échange',
       tradeLockedPhase: 'Terminez l’enchère ou la dette avant de proposer un échange.',
+      zoomIn: 'Zoom +',
+      zoomOut: 'Zoom -',
+      resetCamera: 'Réinitialiser',
+      rotateCamera: 'Pivoter 90°',
+      view3D: 'Vue 3D',
+      view2D: 'Vue 2D',
+      qualityLabel: 'Qualité',
+      qualityLow: 'Basse',
+      qualityMedium: 'Moyenne',
+      qualityHigh: 'Élevée',
+      webglFallbackNote: '3D indisponible sur cet appareil — affichage plateau 2D activé.',
+      mobilePortfolio: 'Joueurs & Biens',
+      mobileChat: 'Chat',
+      mobileFeed: 'Journal',
+      smartActionHint: 'Touchez une case pour inspecter le loyer, construire ou hypothéquer.',
+    },
+    progression: {
+      openBtn: 'Carrière & Styles',
+      modalTitle: 'Carrière & Coffre du Magnat',
+      localNotice: 'Les statistiques, succès et styles sont sauvegardés localement dans ce navigateur.',
+      tabStats: 'Statistiques',
+      tabAchievements: 'Succès',
+      tabCustomize: 'Personnaliser',
+      gamesPlayed: 'Parties Jouées',
+      gamesWon: 'Victoires',
+      winRate: 'Taux de Victoire',
+      bestNetWorth: 'Meilleur Patrimoine',
+      totalEarned: 'Gains Cumulés',
+      fastestWin: 'Victoire la Plus Rapide',
+      propertiesBought: 'Terrains Achetés',
+      doublesRolled: 'Doubles Obtenus',
+      unlockedLabel: 'Débloqué',
+      lockedLabel: 'Verrouillé',
+      diceSkinsHeading: 'Finitions des Dés 3D',
+      boardThemesHeading: 'Éditions du Plateau 3D',
+      titlesHeading: 'Titres de Joueur',
+      equippedBadge: 'Équipé',
+      equipBtn: 'Équiper',
+      unlockBanner: 'Succès Débloqué !',
+      skinNames: {
+        ivory_classic: 'Ivoire Classique',
+        royal_amethyst: 'Améthyste Royale',
+        emerald_jade: 'Jade Émeraude',
+        obsidian_gold: 'Obsidienne & Or',
+      },
+      boardNames: {
+        royal_navy: 'Marine Royal',
+        emerald_club: 'Club Émeraude',
+        ivory_marble: 'Marbre Ivoire',
+      },
+      titleNames: {
+        rookie_mogul: 'Courtier Émergent',
+        district_baron: 'Baron de Quartier',
+        rail_tycoon: 'Magnat du Rail',
+        imperial_magnate: 'Magnat Impérial',
+        grand_champion: 'Grand Champion',
+      },
+      achievements: {
+        first_property: { title: 'Premier Terrain', desc: 'Acquérir votre première propriété sur le plateau.' },
+        lucky_roller: { title: 'Roi des Doubles', desc: 'Réaliser 3 doubles au fil de vos parties.' },
+        first_victory: { title: 'Première Victoire', desc: 'Remporter une partie contre des rivaux ou l’IA.' },
+        property_king: { title: 'Roi de l’Immobilier', desc: 'Posséder 8 propriétés ou plus dans une partie.' },
+        millionaire: { title: 'Millionnaire', desc: 'Atteindre $3,500+ de patrimoine net.' },
+        comeback_master: { title: 'Maître du Retour', desc: 'Gagner après être tombé sous $600 de patrimoine.' },
+      },
     },
     results: {
       victory: 'Empire Conquis',
@@ -896,6 +1075,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       nicknameLabel: 'الاسم المستعار',
       nicknamePlaceholder: 'مثال: الإمبراطور',
       avatarLabel: 'اختر الصورة الرمزية',
+      tokenLabel: 'القطعة ثلاثية الأبعاد',
       colorLabel: 'لون القطعة',
       confirm: 'دخول الساحة',
       recoverNotice: 'تمت استعادة جلسة الضيف السابقة',
@@ -1057,6 +1237,71 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       tradeEmptyHint: 'اختر عقاراً واحداً أو بطاقة عفو أو مبلغاً مالياً على الأقل.',
       exchangeSummary: 'معاينة التبادل المباشر',
       tradeLockedPhase: 'أنهِ المزاد أو تسوية الدين أولاً قبل إرسال صفقة.',
+      zoomIn: 'تكبير',
+      zoomOut: 'تصغير',
+      resetCamera: 'إعادة الضبط',
+      rotateCamera: 'تدوير 90°',
+      view3D: 'لوحة 3D',
+      view2D: 'لوحة 2D',
+      qualityLabel: 'الجودة',
+      qualityLow: 'منخفضة',
+      qualityMedium: 'متوسطة',
+      qualityHigh: 'عالية',
+      webglFallbackNote: 'الرسوم ثلاثية الأبعاد غير متاحة — تم تفعيل اللوحة الثنائية.',
+      mobilePortfolio: 'اللاعبون والعقارات',
+      mobileChat: 'الدردشة',
+      mobileFeed: 'الأحداث',
+      smartActionHint: 'اضغط على أي خانة لفحص الإيجار أو البناء أو الرهن.',
+    },
+    progression: {
+      openBtn: 'المسيرة والمظهر',
+      modalTitle: 'مسيرة التاجر وخزنة المكافآت',
+      localNotice: 'يتم حفظ الإحصائيات والإنجازات والتخصيصات محلياً على متصفحك كضيف.',
+      tabStats: 'الإحصائيات',
+      tabAchievements: 'الإنجازات',
+      tabCustomize: 'التخصيص',
+      gamesPlayed: 'المباريات',
+      gamesWon: 'الانتصارات',
+      winRate: 'نسبة الفوز',
+      bestNetWorth: 'أعلى ثروة',
+      totalEarned: 'إجمالي الأرباح',
+      fastestWin: 'أسرع فوز',
+      propertiesBought: 'العقارات المشتراة',
+      doublesRolled: 'مرات الدوبل',
+      unlockedLabel: 'مفتوح',
+      lockedLabel: 'مغلق',
+      diceSkinsHeading: 'أشكال النرد ثلاثي الأبعاد',
+      boardThemesHeading: 'تصاميم اللوحة ثلاثية الأبعاد',
+      titlesHeading: 'الألقاب',
+      equippedBadge: 'مُفعّل',
+      equipBtn: 'تفعيل',
+      unlockBanner: 'تم فتح إنجاز جديد!',
+      skinNames: {
+        ivory_classic: 'عاج كلاسيكي',
+        royal_amethyst: 'جمشت ملكي',
+        emerald_jade: 'زمرد يشمي',
+        obsidian_gold: 'سبج وذهب',
+      },
+      boardNames: {
+        royal_navy: 'كحلي ملكي',
+        emerald_club: 'نادي الزمرد',
+        ivory_marble: 'رخام عاجي',
+      },
+      titleNames: {
+        rookie_mogul: 'وسيط صاعد',
+        district_baron: 'بارون الأحياء',
+        rail_tycoon: 'قطب السكك',
+        imperial_magnate: 'إمبراطور المال',
+        grand_champion: 'البطل الأعظم',
+      },
+      achievements: {
+        first_property: { title: 'أول عقار', desc: 'اشترِ أول عقار لك على اللوحة.' },
+        lucky_roller: { title: 'محظوظ النرد', desc: 'احصل على رقمين متماثلين 3 مرات.' },
+        first_victory: { title: 'النصر الأول', desc: 'فُز بمباراة ضد المنافسين أو الذكاء الاصطناعي.' },
+        property_king: { title: 'ملك العقارات', desc: 'امتلك 8 عقارات أو أكثر في مباراة واحدة.' },
+        millionaire: { title: 'مليونير', desc: 'حقق صافي ثروة $3,500+ في مباراة.' },
+        comeback_master: { title: 'سيد العودة', desc: 'فُز بمباراة بعد هبوط ثروتك تحت $600.' },
+      },
     },
     results: {
       victory: 'تم حسم الإمبراطورية',

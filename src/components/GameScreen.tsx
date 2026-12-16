@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeftRight,
+  Award,
   BookOpen,
   Cpu,
   Gavel,
@@ -18,11 +19,14 @@ import { BOARD_SPACES, COLOR_GROUP_HEX } from '../shared/boardData';
 import { calculatePlayerNetWorth } from '../shared/gameEngine';
 import {
   BoardSpace,
+  BoardThemeId,
   ChatMessage,
+  DiceSkinId,
   GameAction,
   GameState,
   Language,
   PendingCardReveal,
+  QualityLevel,
   ThemeMode,
   TradeOffer,
 } from '../shared/types';
@@ -35,6 +39,9 @@ import { GameBoard } from './GameBoard';
 import { InfoModal } from './InfoModal';
 import { PropertyModal } from './PropertyModal';
 import { ThemeLangControls } from './ThemeLangControls';
+import { MonopolyBoard3D } from './three/MonopolyBoard3D';
+import { detectWebGLSupport } from './three/webglDetect';
+import { TokenBadge } from './TokenBadge';
 import { TradeModal } from './TradeModal';
 
 interface GameScreenProps {
@@ -49,6 +56,12 @@ interface GameScreenProps {
   chatMessages: ChatMessage[];
   audioSettings: AudioSettings;
   onUpdateAudio: (next: Partial<AudioSettings>) => void;
+  diceSkin: DiceSkinId;
+  boardTheme: BoardThemeId;
+  quality: QualityLevel;
+  onChangeQuality: (q: QualityLevel) => void;
+  onOpenProgression: () => void;
+  progressionToast?: string | null;
   onSendAction: (action: GameAction) => void;
   onSendChat: (text: string, emoji?: string) => void;
   onLeaveGame: () => void;
@@ -83,11 +96,21 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   chatMessages,
   audioSettings,
   onUpdateAudio,
+  diceSkin,
+  boardTheme,
+  quality,
+  onChangeQuality,
+  onOpenProgression,
+  progressionToast = null,
   onSendAction,
   onSendChat,
   onLeaveGame,
   error,
 }) => {
+  const webglCaps = useMemo(() => detectWebGLSupport(), []);
+  const [view3D, setView3D] = useState<boolean>(() => webglCaps.supported);
+  const [webglLostFallback, setWebglLostFallback] = useState(false);
+
   const [selectedSpace, setSelectedSpace] = useState<BoardSpace | null>(null);
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [tradePartnerId, setTradePartnerId] = useState<string | undefined>(undefined);
@@ -434,23 +457,27 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const isAuctionBidder = Boolean(
     state.auction && state.auction.activeBidderIds.includes(myPlayerId)
   );
-  const minNextBid = state.auction ? state.auction.highestBid + 10 : 10;
+  const minNextBid = state.auction ? Math.max(10, state.auction.highestBid + 10) : 10;
+  const landedSpace = currentPlayer ? BOARD_SPACES[currentPlayer.position] : null;
+  const canAffordLanded =
+    Boolean(landedSpace?.price) && (currentPlayer?.cash ?? 0) >= (landedSpace?.price ?? 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7FB] dark:bg-[#0A1124] text-slate-900 dark:text-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-[#F3F6FB] dark:bg-[#10172A] text-[#10172A] dark:text-[#FFF8EA] overflow-x-hidden">
       {/* Compact Game Shell Top Utility Bar */}
-      <header className="border-b border-slate-200 dark:border-[#243258] bg-[#FFFDF9] dark:bg-[#101B36]">
+      <header className="border-b border-[#DCE3F0] dark:border-[#27355A] bg-[#FFF8EA] dark:bg-[#0B1120]">
         <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 h-14 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <BrandMark className="w-7 h-7 shrink-0" />
-            <span className="font-display font-bold text-xs sm:text-base truncate bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] dark:from-[#F5C451] dark:to-[#67E8F9] bg-clip-text text-transparent">
-              {t.brand}
+            <span className="font-display font-bold text-xs sm:text-base whitespace-nowrap bg-gradient-to-r from-[#6941C6] to-[#3987FF] dark:from-[#F4C76B] dark:to-[#24D6C5] bg-clip-text text-transparent">
+              <span className="sm:hidden">{t.brand.split(' ')[0]}</span>
+              <span className="hidden sm:inline">{t.brand}</span>
             </span>
             <span
               className={`shrink-0 text-[10px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 rounded-md ${
                 connected
-                  ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
-                  : 'text-amber-600 dark:text-amber-400 bg-amber-500/10'
+                  ? 'text-[#17B890] bg-[#17B890]/12'
+                  : 'text-[#F4C76B] bg-[#F4C76B]/15'
               }`}
             >
               {connected ? t.game.connected : t.game.reconnecting}
@@ -460,15 +487,30 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
+              data-testid="game-progression-btn"
+              onClick={() => {
+                soundManager.unlock();
+                soundManager.play('click');
+                onOpenProgression();
+              }}
+              aria-label={t.progression.openBtn}
+              className="px-2 sm:px-2.5 py-1.5 rounded-lg border border-[#F4C76B]/50 bg-[#F4C76B]/12 hover:bg-[#F4C76B]/22 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+            >
+              <Award className="w-3.5 h-3.5 text-[#F4C76B]" />
+              <span className="hidden md:inline">{t.progression.openBtn}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 soundManager.unlock();
                 soundManager.play('click');
                 setShowRulesModal(true);
               }}
               aria-label={t.game.quickRulesBtn}
-              className="px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#243258] hover:border-[#7C3AED] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+              className="px-2 sm:px-2.5 py-1.5 rounded-lg border border-[#DCE3F0] dark:border-[#27355A] hover:border-[#3987FF] text-xs font-semibold flex items-center gap-1 cursor-pointer"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#F5C451]" />
+              <BookOpen className="w-3.5 h-3.5 text-[#6941C6] dark:text-[#F4C76B]" />
               <span className="hidden md:inline">{t.game.quickRulesBtn}</span>
             </button>
 
@@ -479,12 +521,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 setShowAudioModal(true);
               }}
               aria-label={t.game.soundSettings}
-              className="p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-[#243258] hover:border-[#06B6D4] cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-lg border border-[#DCE3F0] dark:border-[#27355A] hover:border-[#24D6C5] cursor-pointer"
             >
               {audioSettings.muted ? (
-                <VolumeX className="w-4 h-4 text-[#FB7185]" />
+                <VolumeX className="w-4 h-4 text-[#FF786F]" />
               ) : (
-                <Volume2 className="w-4 h-4 text-[#F5C451]" />
+                <Volume2 className="w-4 h-4 text-[#F4C76B]" />
               )}
             </button>
 
@@ -493,7 +535,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 aria-label="Language"
                 value={language}
                 onChange={(e) => onChangeLanguage(e.target.value as Language)}
-                className="sm:hidden px-1 py-1.5 rounded-lg border border-slate-200 dark:border-[#243258] bg-white dark:bg-[#0A1124] text-[11px] font-bold"
+                className="sm:hidden px-1 py-1.5 rounded-lg border border-[#DCE3F0] dark:border-[#27355A] bg-white dark:bg-[#10172A] text-[11px] font-bold"
               >
                 <option value="en">EN</option>
                 <option value="fr">FR</option>
@@ -503,7 +545,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 type="button"
                 onClick={onToggleTheme}
                 aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="sm:hidden px-1.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#243258] text-xs font-bold cursor-pointer"
+                className="sm:hidden px-1.5 py-1.5 rounded-lg border border-[#DCE3F0] dark:border-[#27355A] text-xs font-bold cursor-pointer"
               >
                 {theme === 'dark' ? '☀' : '☾'}
               </button>
@@ -528,7 +570,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 }
               }}
               aria-label={t.game.leaveMatch}
-              className="px-2 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#243258] text-xs font-semibold text-[#FB7185] hover:bg-[#FB7185]/10 flex items-center gap-1.5 cursor-pointer"
+              className="px-2 sm:px-3 py-1.5 rounded-lg border border-[#DCE3F0] dark:border-[#27355A] text-xs font-semibold text-[#FF786F] hover:bg-[#FF786F]/10 flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t.game.leaveMatch}</span>
@@ -538,17 +580,34 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       </header>
 
       {!connected && (
-        <div className="bg-amber-500/15 border-b border-amber-500/30 px-4 py-2 text-center text-xs font-semibold text-amber-600 dark:text-amber-300">
+        <div className="bg-[#F4C76B]/15 border-b border-[#F4C76B]/35 px-4 py-2 text-center text-xs font-semibold text-amber-700 dark:text-[#F4C76B]">
           {t.game.reconnecting}
+        </div>
+      )}
+
+      {webglLostFallback && (
+        <div className="bg-[#3987FF]/12 border-b border-[#3987FF]/30 px-4 py-1.5 text-center text-xs font-medium text-[#3987FF]">
+          {t.game.webglFallbackNote}
         </div>
       )}
 
       {error && (
         <div
           role="alert"
-          className="bg-[#FB7185]/15 border-b border-[#FB7185]/35 px-4 py-2 text-center text-xs font-semibold text-[#FB7185]"
+          className="bg-[#FF786F]/15 border-b border-[#FF786F]/40 px-4 py-2 text-center text-xs font-semibold text-[#FF786F]"
         >
           {error}
+        </div>
+      )}
+
+      {/* Achievement Unlock Notification Banner */}
+      {progressionToast && (
+        <div
+          data-testid="progression-toast"
+          className="bg-gradient-to-r from-[#17B890]/20 via-[#24D6C5]/18 to-[#F4C76B]/20 border-b border-[#17B890]/45 px-4 py-2 text-center text-xs font-bold text-[#10172A] dark:text-[#FFF8EA] flex items-center justify-center gap-2"
+        >
+          <Award className="w-4 h-4 text-[#F4C76B] shrink-0" />
+          <span>{progressionToast}</span>
         </div>
       )}
 
@@ -558,10 +617,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           data-testid="event-banner"
           className={`px-4 py-2 text-center text-xs font-bold border-b flex items-center justify-center gap-2 ${
             bannerAlert.tone === 'bad'
-              ? 'bg-[#FB7185]/15 border-[#FB7185]/40 text-[#E11D48] dark:text-[#FDA4AF]'
+              ? 'bg-[#FF786F]/15 border-[#FF786F]/40 text-[#FF786F]'
               : bannerAlert.tone === 'warn'
-              ? 'bg-[#F5C451]/15 border-[#F5C451]/40 text-amber-700 dark:text-[#F5C451]'
-              : 'bg-gradient-to-r from-[#7C3AED]/15 via-[#06B6D4]/15 to-[#10B981]/15 border-[#06B6D4]/30 text-slate-800 dark:text-[#67E8F9]'
+              ? 'bg-[#F4C76B]/15 border-[#F4C76B]/40 text-amber-700 dark:text-[#F4C76B]'
+              : 'bg-gradient-to-r from-[#6941C6]/15 via-[#3987FF]/15 to-[#17B890]/15 border-[#24D6C5]/35 text-[#10172A] dark:text-[#24D6C5]'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -569,8 +628,38 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         </div>
       )}
 
+      {/* Mobile Compact Horizontal Player Strip */}
+      <div
+        data-testid="mobile-player-strip"
+        className="flex lg:hidden gap-2 overflow-x-auto px-3 pt-2.5 pb-1"
+      >
+        {state.players.map((p, idx) => {
+          const isActive = idx === state.currentTurnIndex && !p.bankrupt;
+          return (
+            <div
+              key={p.id}
+              className={`shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs ${
+                p.bankrupt
+                  ? 'opacity-45 border-[#DCE3F0] dark:border-[#27355A] bg-slate-100 dark:bg-[#0B1120]'
+                  : isActive
+                  ? 'border-[#F4C76B] bg-[#FFF8EA] dark:bg-[#18223D] ring-1 ring-[#F4C76B]/50'
+                  : 'border-[#DCE3F0] dark:border-[#27355A] bg-[#FFF8EA] dark:bg-[#18223D]'
+              }`}
+            >
+              <TokenBadge tokenId={p.tokenId} color={p.color} size="xs" />
+              <div className="leading-tight">
+                <div className="font-bold max-w-[76px] truncate">{p.nickname}</div>
+                <div className="font-mono text-[11px] font-bold text-[#17B890] tabular-nums">
+                  ${p.cash}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* Main 3-Column Game Shell */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4 grid lg:grid-cols-12 gap-4 items-start">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4 pb-24 lg:pb-4 grid lg:grid-cols-12 gap-4 items-start">
         {/* Left Column: Players, Action Banners (Auction / Debt / Incoming Trade) */}
         <section className="lg:col-span-3 space-y-3 order-2 lg:order-1">
           {/* Active Auction Panel */}
@@ -831,7 +920,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           })}
 
           {/* Mobile Tabs */}
-          <div className="flex lg:hidden gap-1 p-1 rounded-xl bg-slate-200/80 dark:bg-[#101B36] border border-slate-200 dark:border-[#243258]">
+          <div className="flex lg:hidden gap-1 p-1 rounded-xl bg-slate-200/80 dark:bg-[#18223D] border border-[#DCE3F0] dark:border-[#27355A]">
             {(['players', 'chat', 'feed'] as const).map((tab) => (
               <button
                 key={tab}
@@ -839,15 +928,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 onClick={() => setMobileTab(tab)}
                 className={`flex-1 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                   mobileTab === tab
-                    ? 'bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#6941C6] via-[#3987FF] to-[#24D6C5] text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {tab === 'players'
-                  ? t.game.properties
+                  ? t.game.mobilePortfolio
                   : tab === 'chat'
-                  ? t.game.chatTitle
-                  : t.game.activityTitle}
+                  ? t.game.mobileChat
+                  : t.game.mobileFeed}
               </button>
             ))}
           </div>
@@ -856,7 +945,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           <div
             className={`${
               mobileTab === 'players' ? 'block' : 'hidden lg:block'
-            } rounded-2xl bg-[#FFFDF9] dark:bg-[#101B36] border border-slate-200 dark:border-[#243258] p-4 space-y-3 shadow-sm`}
+            } rounded-2xl bg-[#FFF8EA] dark:bg-[#18223D] border border-[#DCE3F0] dark:border-[#27355A] p-4 space-y-3 shadow-sm`}
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold">{t.waiting.playersTitle}</h2>
@@ -864,7 +953,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => openNewTrade(undefined)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#7C3AED]/12 text-[#7C3AED] dark:text-[#C4B5FD] hover:bg-[#7C3AED]/20 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#6941C6]/15 text-[#6941C6] dark:text-[#24D6C5] hover:bg-[#6941C6]/25 text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                   <span>{t.game.trade}</span>
@@ -888,10 +977,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                       bankruptShakeIds[p.id] ? 'animate-bankrupt-shake' : ''
                     } ${
                       p.bankrupt
-                        ? 'opacity-45 border-slate-200 dark:border-[#243258] bg-slate-100/70 dark:bg-[#0A1124]'
+                        ? 'opacity-45 border-[#DCE3F0] dark:border-[#27355A] bg-slate-100/70 dark:bg-[#0B1120]'
                         : isActive
-                        ? 'border-[#F5C451] ring-2 ring-[#F5C451]/30 bg-gradient-to-r from-[#F5C451]/10 via-transparent to-[#7C3AED]/10'
-                        : 'border-slate-200 dark:border-[#243258] bg-slate-50/70 dark:bg-[#0A1124]/80'
+                        ? 'border-[#F4C76B] ring-2 ring-[#F4C76B]/30 bg-gradient-to-r from-[#F4C76B]/10 via-transparent to-[#6941C6]/10'
+                        : 'border-[#DCE3F0] dark:border-[#27355A] bg-white/80 dark:bg-[#10172A]/85'
                     }`}
                   >
                     {/* Floating Cash Transfer Deltas */}
@@ -900,8 +989,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                         key={d.id}
                         className={`animate-float-delta pointer-events-none absolute -top-2 end-3 z-20 px-2 py-0.5 rounded-md text-[11px] font-mono font-extrabold shadow-md ${
                           d.amount > 0
-                            ? 'bg-[#10B981] text-white'
-                            : 'bg-[#FB7185] text-white'
+                            ? 'bg-[#17B890] text-white'
+                            : 'bg-[#FF786F] text-white'
                         }`}
                       >
                         {d.amount > 0 ? `+$${d.amount}` : `-$${Math.abs(d.amount)}`}
@@ -919,10 +1008,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                     ))}
 
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div
                           className={`rounded-full ${
-                            isActive ? 'ring-2 ring-[#F5C451] ring-offset-1 dark:ring-offset-[#101B36]' : ''
+                            isActive ? 'ring-2 ring-[#F4C76B] ring-offset-1 dark:ring-offset-[#10172A]' : ''
                           }`}
                         >
                           <AvatarBadge
@@ -932,14 +1021,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                             size="sm"
                           />
                         </div>
+                        <TokenBadge tokenId={p.tokenId} color={p.color} size="xs" />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1">
                             <span className="text-xs font-bold truncate">{p.nickname}</span>
-                            {p.isBot && <Cpu className="w-3 h-3 text-[#06B6D4] shrink-0" />}
+                            {p.isBot && <Cpu className="w-3 h-3 text-[#24D6C5] shrink-0" />}
                             {p.jailFreeCards > 0 && (
                               <span
                                 title={t.game.pardonCards}
-                                className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#F5C451]"
+                                className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#F4C76B]"
                               >
                                 <KeyRound className="w-3 h-3" />
                                 {p.jailFreeCards}
@@ -956,7 +1046,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="text-end font-mono font-bold text-sm text-[#10B981] tabular-nums">
+                        <div className="text-end font-mono font-bold text-sm text-[#17B890] tabular-nums">
                           ${p.cash}
                         </div>
                         {me && !me.bankrupt && p.id !== myPlayerId && !p.bankrupt && (
@@ -965,7 +1055,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                             onClick={() => openNewTrade(p.id)}
                             title={`${t.game.trade} · ${p.nickname}`}
                             aria-label={`${t.game.trade} ${p.nickname}`}
-                            className="p-1.5 rounded-lg bg-[#7C3AED]/10 hover:bg-[#7C3AED]/20 text-[#7C3AED] dark:text-[#C4B5FD] cursor-pointer"
+                            className="p-1.5 rounded-lg bg-[#6941C6]/12 hover:bg-[#6941C6]/22 text-[#6941C6] dark:text-[#24D6C5] cursor-pointer"
                           >
                             <ArrowLeftRight className="w-3 h-3" />
                           </button>
@@ -974,7 +1064,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                     </div>
 
                     {ownedSpaces.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-2 pt-2 border-t border-slate-200/70 dark:border-[#243258]">
+                      <div className="flex flex-wrap gap-1 mt-2 pt-2 border-t border-[#DCE3F0]/70 dark:border-[#27355A]">
                         {ownedSpaces.map((sp) => (
                           <button
                             key={sp.index}
@@ -999,59 +1089,123 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           </div>
         </section>
 
-        {/* Center Column: Complete 40-Space Board */}
+        {/* Center Column: Complete 40-Space 3D or 2D Board */}
         <section className="lg:col-span-6 order-1 lg:order-2 flex items-center justify-center">
-          <GameBoard
-            state={state}
-            displayPositions={displayPositions}
-            myPlayerId={myPlayerId}
-            language={language}
-            t={t.game}
-            rollingAnim={rollingAnim}
-            reducedMotion={audioSettings.reducedMotion}
-            justPurchasedSpace={justPurchasedSpace}
-            hoppingPlayerIds={hoppingPlayerIds}
-            onSelectSpace={(sp) => {
-              soundManager.unlock();
-              soundManager.play('click');
-              setSelectedSpace(sp);
-            }}
-            onRollDice={handleRollDice}
-            onBuyProperty={() => {
-              soundManager.unlock();
-              onSendAction({ type: 'BUY_PROPERTY', actionId: makeActionId() });
-            }}
-            onDeclineProperty={() => {
-              soundManager.unlock();
-              onSendAction({ type: 'DECLINE_PROPERTY', actionId: makeActionId() });
-            }}
-            onPlaceBid={(amount) => {
-              soundManager.unlock();
-              onSendAction({ type: 'PLACE_BID', actionId: makeActionId(), amount });
-            }}
-            onPassAuction={() => {
-              soundManager.unlock();
-              onSendAction({ type: 'PASS_AUCTION', actionId: makeActionId() });
-            }}
-            onEndTurn={() => {
-              soundManager.unlock();
-              soundManager.play('click');
-              onSendAction({ type: 'END_TURN', actionId: makeActionId() });
-            }}
-            onPayBail={() => {
-              soundManager.unlock();
-              onSendAction({ type: 'PAY_JAIL_FINE', actionId: makeActionId() });
-            }}
-            onUsePardon={() => {
-              soundManager.unlock();
-              onSendAction({ type: 'USE_JAIL_CARD', actionId: makeActionId() });
-            }}
-            onInspectLastCard={() => {
-              soundManager.unlock();
-              soundManager.play('click');
-              setInspectingLastCard(true);
-            }}
-          />
+          {view3D && webglCaps.supported && !webglLostFallback ? (
+            <MonopolyBoard3D
+              state={state}
+              displayPositions={displayPositions}
+              myPlayerId={myPlayerId}
+              language={language}
+              t={t.game}
+              rollingAnim={rollingAnim}
+              reducedMotion={audioSettings.reducedMotion}
+              justPurchasedSpace={justPurchasedSpace}
+              diceSkin={diceSkin}
+              boardTheme={boardTheme}
+              quality={quality}
+              onChangeQuality={onChangeQuality}
+              onToggle2DMode={() => setView3D(false)}
+              onFallbackTo2D={() => {
+                setWebglLostFallback(true);
+                setView3D(false);
+              }}
+              onSelectSpace={(sp) => {
+                soundManager.unlock();
+                soundManager.play('click');
+                setSelectedSpace(sp);
+              }}
+              onRollDice={handleRollDice}
+              onBuyProperty={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'BUY_PROPERTY', actionId: makeActionId() });
+              }}
+              onDeclineProperty={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'DECLINE_PROPERTY', actionId: makeActionId() });
+              }}
+              onPlaceBid={(amount) => {
+                soundManager.unlock();
+                onSendAction({ type: 'PLACE_BID', actionId: makeActionId(), amount });
+              }}
+              onPassAuction={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'PASS_AUCTION', actionId: makeActionId() });
+              }}
+              onEndTurn={() => {
+                soundManager.unlock();
+                soundManager.play('click');
+                onSendAction({ type: 'END_TURN', actionId: makeActionId() });
+              }}
+              onPayBail={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'PAY_JAIL_FINE', actionId: makeActionId() });
+              }}
+              onUsePardon={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'USE_JAIL_CARD', actionId: makeActionId() });
+              }}
+              onInspectLastCard={() => {
+                soundManager.unlock();
+                soundManager.play('click');
+                setInspectingLastCard(true);
+              }}
+            />
+          ) : (
+            <GameBoard
+              state={state}
+              displayPositions={displayPositions}
+              myPlayerId={myPlayerId}
+              language={language}
+              t={t.game}
+              rollingAnim={rollingAnim}
+              reducedMotion={audioSettings.reducedMotion}
+              justPurchasedSpace={justPurchasedSpace}
+              hoppingPlayerIds={hoppingPlayerIds}
+              canSwitchTo3D={webglCaps.supported && !webglLostFallback}
+              onToggle3DMode={() => setView3D(true)}
+              onSelectSpace={(sp) => {
+                soundManager.unlock();
+                soundManager.play('click');
+                setSelectedSpace(sp);
+              }}
+              onRollDice={handleRollDice}
+              onBuyProperty={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'BUY_PROPERTY', actionId: makeActionId() });
+              }}
+              onDeclineProperty={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'DECLINE_PROPERTY', actionId: makeActionId() });
+              }}
+              onPlaceBid={(amount) => {
+                soundManager.unlock();
+                onSendAction({ type: 'PLACE_BID', actionId: makeActionId(), amount });
+              }}
+              onPassAuction={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'PASS_AUCTION', actionId: makeActionId() });
+              }}
+              onEndTurn={() => {
+                soundManager.unlock();
+                soundManager.play('click');
+                onSendAction({ type: 'END_TURN', actionId: makeActionId() });
+              }}
+              onPayBail={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'PAY_JAIL_FINE', actionId: makeActionId() });
+              }}
+              onUsePardon={() => {
+                soundManager.unlock();
+                onSendAction({ type: 'USE_JAIL_CARD', actionId: makeActionId() });
+              }}
+              onInspectLastCard={() => {
+                soundManager.unlock();
+                soundManager.play('click');
+                setInspectingLastCard(true);
+              }}
+            />
+          )}
         </section>
 
         {/* Right Column: Live Chat & Activity Feed */}
@@ -1083,7 +1237,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             </div>
 
             {/* Quick Emoji Reactions & Phrases */}
-            <div className="px-3 py-1.5 border-t border-slate-200 dark:border-[#243258] flex items-center gap-1 overflow-x-auto">
+            <div className="px-3 py-1.5 border-t border-slate-200 dark:border-[#243258] flex flex-wrap items-center gap-1">
               {['🎲', '🔥', '👏', '🤝', '💎', '😱'].map((em) => (
                 <button
                   key={em}
@@ -1309,7 +1463,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                     onLeaveGame();
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-[#FB7185] hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#FF786F] hover:brightness-110 text-white text-xs font-bold cursor-pointer"
               >
                 {t.game.confirmBtn}
               </button>
@@ -1317,6 +1471,108 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           </div>
         </div>
       )}
+
+      {/* Mobile Fixed Thumb-Friendly Contextual Bottom Bar */}
+      <div
+        data-testid="mobile-action-bar"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#DCE3F0] dark:border-[#27355A] bg-[#FFF8EA]/95 dark:bg-[#0B1120]/95 px-3 py-2.5 flex items-center justify-between gap-2 shadow-[0_-8px_24px_rgba(11,17,32,0.25)]"
+      >
+        <div className="flex-1 flex items-center gap-2 min-w-0">
+          {isMyTurn && state.phase === 'rolling' && (
+            <>
+              <button
+                type="button"
+                disabled={rollingAnim}
+                onClick={handleRollDice}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#6941C6] via-[#3987FF] to-[#24D6C5] text-white text-xs font-bold shadow cursor-pointer disabled:opacity-60"
+              >
+                {rollingAnim ? t.game.rolling : t.game.rollDice}
+              </button>
+              {currentPlayer?.inJail && (
+                <button
+                  type="button"
+                  disabled={currentPlayer.cash < 50}
+                  onClick={() => {
+                    soundManager.unlock();
+                    onSendAction({ type: 'PAY_JAIL_FINE', actionId: makeActionId() });
+                  }}
+                  className="py-2.5 px-2.5 rounded-xl border border-[#F4C76B]/60 text-amber-800 dark:text-[#F4C76B] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                >
+                  {t.game.payBail}
+                </button>
+              )}
+            </>
+          )}
+
+          {isMyTurn && state.phase === 'awaiting_buy' && landedSpace && (
+            <>
+              <button
+                type="button"
+                disabled={!canAffordLanded}
+                onClick={() => {
+                  soundManager.unlock();
+                  onSendAction({ type: 'BUY_PROPERTY', actionId: makeActionId() });
+                }}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#17B890] to-[#24D6C5] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+              >
+                {t.game.buyFor} ${landedSpace.price}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundManager.unlock();
+                  onSendAction({ type: 'DECLINE_PROPERTY', actionId: makeActionId() });
+                }}
+                className="py-2.5 px-3 rounded-xl border border-[#DCE3F0] dark:border-[#27355A] text-xs font-bold cursor-pointer"
+              >
+                {t.game.auctionBtn}
+              </button>
+            </>
+          )}
+
+          {isMyTurn && state.phase === 'action' && (
+            <button
+              type="button"
+              onClick={() => {
+                soundManager.unlock();
+                soundManager.play('click');
+                onSendAction({ type: 'END_TURN', actionId: makeActionId() });
+              }}
+              className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F4C76B] to-[#F59E0B] text-[#10172A] text-xs font-extrabold cursor-pointer"
+            >
+              {t.game.endTurn}
+            </button>
+          )}
+
+          {isMyTurn && state.phase === 'debt_resolution' && state.pendingDebt && me && (
+            <button
+              type="button"
+              disabled={me.cash < state.pendingDebt.amount}
+              onClick={() => onSendAction({ type: 'SETTLE_DEBT', actionId: makeActionId() })}
+              className="flex-1 py-2.5 px-3 rounded-xl bg-[#17B890] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+            >
+              {t.game.settleDebt} (${state.pendingDebt.amount})
+            </button>
+          )}
+
+          {(!isMyTurn || state.phase === 'auction' || state.phase === 'awaiting_card') && (
+            <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate px-1">
+              {currentPlayer?.nickname}: {t.game.turnLabel} #{state.turnNumber}
+            </div>
+          )}
+        </div>
+
+        {me && !me.bankrupt && (
+          <button
+            type="button"
+            onClick={() => openNewTrade(undefined)}
+            aria-label={t.game.trade}
+            className="shrink-0 p-2.5 rounded-xl bg-[#6941C6]/15 border border-[#6941C6]/40 text-[#6941C6] dark:text-[#24D6C5] cursor-pointer"
+          >
+            <ArrowLeftRight className="w-4 h-4" />
+          </button>
+        )}
+      </div>
     </div>
   );
 };

@@ -10,6 +10,7 @@ import {
   PlayerState,
   PlayerTurnSnapshot,
   PropertyState,
+  TokenType,
   TradeOffer,
   TurnStatSnapshot,
 } from './types';
@@ -18,6 +19,8 @@ export const STARTING_CASH = 1500;
 export const GO_SALARY = 200;
 export const JAIL_SPACE_INDEX = 10;
 export const JAIL_FINE = 50;
+export const MAX_BANK_HOUSES = 32;
+export const MAX_BANK_HOTELS = 12;
 
 export interface ActionResult {
   ok: boolean;
@@ -44,6 +47,7 @@ export function createInitialGameState(
     id: string;
     nickname: string;
     avatarId: string;
+    tokenId?: TokenType;
     color: string;
     isBot: boolean;
     isHost: boolean;
@@ -275,6 +279,22 @@ export function getUnmortgageCost(space: BoardSpace): number {
   return Math.ceil((space.price ?? 0) * 0.55);
 }
 
+export function getRemainingBuildingSupply(state: GameState): { houses: number; hotels: number } {
+  let usedHouses = 0;
+  let usedHotels = 0;
+  for (const prop of Object.values(state.properties)) {
+    if (prop.houses === 5) {
+      usedHotels += 1;
+    } else if (prop.houses > 0) {
+      usedHouses += prop.houses;
+    }
+  }
+  return {
+    houses: Math.max(0, MAX_BANK_HOUSES - usedHouses),
+    hotels: Math.max(0, MAX_BANK_HOTELS - usedHotels),
+  };
+}
+
 export function canBuildOnSpace(
   state: GameState,
   playerId: string,
@@ -291,6 +311,14 @@ export function canBuildOnSpace(
   if (prop.mortgaged) return { allowed: false, reason: 'Property is mortgaged' };
   if (prop.houses >= 5) return { allowed: false, reason: 'Hotel already built' };
   if (player.cash < space.houseCost) return { allowed: false, reason: 'Insufficient funds' };
+
+  const supply = getRemainingBuildingSupply(state);
+  if (prop.houses === 4 && supply.hotels <= 0) {
+    return { allowed: false, reason: 'No hotels left in bank' };
+  }
+  if (prop.houses < 4 && supply.houses <= 0) {
+    return { allowed: false, reason: 'No houses left in bank' };
+  }
 
   const groupIndices = getGroupSpaceIndices(space.colorGroup);
   if (!groupIndices.every((idx) => state.properties[idx]?.ownerId === playerId)) {
@@ -785,14 +813,18 @@ export function applyGameAction(
       return { ok: true, state };
     }
 
-    // Re-validate assets at acceptance time
+    // Re-validate assets and building lock at acceptance time
     const assetsValid =
       sender.cash >= trade.offerCash &&
       actor.cash >= trade.requestCash &&
       sender.jailFreeCards >= trade.offerJailCards &&
       actor.jailFreeCards >= trade.requestJailCards &&
-      trade.offerProperties.every((idx) => state.properties[idx]?.ownerId === sender.id) &&
-      trade.requestProperties.every((idx) => state.properties[idx]?.ownerId === actor.id);
+      trade.offerProperties.every(
+        (idx) => state.properties[idx]?.ownerId === sender.id && !groupHasBuildings(state, idx)
+      ) &&
+      trade.requestProperties.every(
+        (idx) => state.properties[idx]?.ownerId === actor.id && !groupHasBuildings(state, idx)
+      );
 
     if (!assetsValid) {
       trade.status = 'cancelled';
@@ -1363,15 +1395,35 @@ export function applyGameAction(
     if (state.phase !== 'debt_resolution' && state.phase !== 'action') {
       return { ok: false, error: 'Cannot declare bankruptcy right now', state: inputState };
     }
-    const creditorId = state.pendingDebt?.creditorId ?? null;
+    const pendingDebt = state.pendingDebt;
+    const creditorId = pendingDebt?.creditorId ?? null;
     const creditor = creditorId ? state.players.find((p) => p.id === creditorId && !p.bankrupt) : null;
+
+    // Liquidate all existing buildings on debtor's properties at 50% houseCost before transferring/resetting
+    for (const [idxStr, prop] of Object.entries(state.properties)) {
+      if (prop.ownerId === currentPlayer.id && prop.houses > 0) {
+        const space = BOARD_SPACES[Number(idxStr)];
+        const refundPerBuilding = Math.floor((space?.houseCost ?? 0) / 2);
+        currentPlayer.cash += prop.houses * refundPerBuilding;
+        prop.houses = 0;
+      }
+    }
 
     if (creditor) {
       creditor.cash += Math.max(0, currentPlayer.cash);
       creditor.jailFreeCards += currentPlayer.jailFreeCards;
+    } else if (pendingDebt?.eachPlayerAmount && currentPlayer.cash > 0) {
+      const others = state.players.filter((p) => !p.bankrupt && p.id !== currentPlayer.id);
+      if (others.length > 0) {
+        const perOpponent = Math.floor(currentPlayer.cash / others.length);
+        const remainder = currentPlayer.cash % others.length;
+        others.forEach((other, idx) => {
+          other.cash += perOpponent + (idx < remainder ? 1 : 0);
+        });
+      }
     }
 
-    for (const [idxStr, prop] of Object.entries(state.properties)) {
+    for (const prop of Object.values(state.properties)) {
       if (prop.ownerId === currentPlayer.id) {
         if (creditor) {
           prop.ownerId = creditor.id;
@@ -1380,7 +1432,6 @@ export function applyGameAction(
           prop.houses = 0;
           prop.mortgaged = false;
         }
-        void idxStr;
       }
     }
 

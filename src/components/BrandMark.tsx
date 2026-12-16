@@ -14,16 +14,16 @@ export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-8 h
       width="34"
       height="34"
       rx="9"
-      className="fill-[#101828] stroke-[#F5C451]"
+      className="fill-[#10172A] stroke-[#F4C76B]"
       strokeWidth="2"
     />
     <path
       d="M11 27V13L20 21L29 13V27"
-      stroke="#F5C451"
+      stroke="#F4C76B"
       strokeWidth="2.4"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
-    <circle cx="20" cy="11.5" r="2" fill="#3B82F6" />
+    <circle cx="20" cy="11.5" r="2.2" fill="#3987FF" />
   </svg>
 );

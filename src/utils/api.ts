@@ -1,4 +1,4 @@
-import { GameState, GuestProfile, RoomSummary } from '../shared/types';
+import { GameState, GuestProfile, RoomSummary, TokenType } from '../shared/types';
 
 const GUEST_STORAGE_KEY = 'monopoly_online_guest_v1';
 
@@ -39,7 +39,7 @@ async function parseJson<T>(res: Response): Promise<T> {
 }
 
 export async function createOrUpdateGuest(
-  payload: { nickname: string; avatarId: string; color: string },
+  payload: { nickname: string; avatarId: string; tokenId?: TokenType; color: string },
   existing?: GuestProfile | null
 ): Promise<GuestProfile> {
   const headers: HeadersInit = existing

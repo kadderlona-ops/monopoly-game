@@ -45,10 +45,10 @@ interface CardRevealModalProps {
 }
 
 function renderCardArtwork(icon: CardIconType | undefined, isChance: boolean) {
-  const accent = isChance ? 'text-[#F5C451]' : 'text-emerald-300';
+  const accent = isChance ? 'text-[#F4C76B]' : 'text-[#24D6C5]';
   const bg = isChance
-    ? 'from-[#7C3AED]/30 via-[#F5C451]/15 to-[#06B6D4]/20 border-[#F5C451]/40'
-    : 'from-[#06B6D4]/30 via-[#10B981]/20 to-[#7C3AED]/20 border-[#06B6D4]/40';
+    ? 'from-[#6941C6]/30 via-[#F4C76B]/15 to-[#3987FF]/20 border-[#F4C76B]/45'
+    : 'from-[#24D6C5]/30 via-[#17B890]/20 to-[#3987FF]/20 border-[#24D6C5]/45';
 
   const IconComponent = (() => {
     switch (icon) {
@@ -162,7 +162,7 @@ export const CardRevealModal: React.FC<CardRevealModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060B18]/80 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1120]/84"
       role="dialog"
       aria-modal="true"
       aria-label={pendingCard.titles[language]}
@@ -183,16 +183,16 @@ export const CardRevealModal: React.FC<CardRevealModalProps> = ({
           <div
             className={`card-face absolute inset-0 rounded-3xl p-6 flex flex-col items-center justify-center text-center border-2 shadow-2xl ${
               isChance
-                ? 'bg-gradient-to-br from-[#3B1D7A] via-[#1B1F4B] to-[#0E1733] border-[#F5C451]/70'
-                : 'bg-gradient-to-br from-[#0B4F6C] via-[#0F2C4C] to-[#0B1426] border-[#06B6D4]/70'
+                ? 'bg-gradient-to-br from-[#6941C6] via-[#271C54] to-[#10172A] border-[#F4C76B]/75'
+                : 'bg-gradient-to-br from-[#17B890] via-[#10383C] to-[#10172A] border-[#24D6C5]/75'
             }`}
           >
             <div className="w-full h-full rounded-2xl border border-dashed border-white/25 flex flex-col items-center justify-center gap-4 p-6">
               <div
                 className={`w-20 h-20 rounded-full flex items-center justify-center border-2 ${
                   isChance
-                    ? 'bg-[#F5C451]/15 border-[#F5C451]/60 text-[#F5C451]'
-                    : 'bg-[#06B6D4]/15 border-[#06B6D4]/60 text-[#06B6D4]'
+                    ? 'bg-[#F4C76B]/15 border-[#F4C76B]/60 text-[#F4C76B]'
+                    : 'bg-[#24D6C5]/15 border-[#24D6C5]/60 text-[#24D6C5]'
                 }`}
               >
                 {isChance ? (
@@ -201,7 +201,7 @@ export const CardRevealModal: React.FC<CardRevealModalProps> = ({
                   <Briefcase className="w-10 h-10" />
                 )}
               </div>
-              <div className="font-display text-2xl font-bold tracking-wider text-white">
+              <div className="font-display text-2xl font-bold tracking-wider text-[#FFF8EA]">
                 {isChance ? t.chanceCardTitle : t.communityCardTitle}
               </div>
               <span className="text-xs text-slate-300 tracking-wide">MONOPOLY ONLINE</span>
@@ -210,18 +210,18 @@ export const CardRevealModal: React.FC<CardRevealModalProps> = ({
 
           {/* Card Front (Full Design & Instructions) */}
           <div
-            className={`card-face card-face-front relative rounded-3xl overflow-hidden border-2 shadow-2xl bg-[#FFFDF9] dark:bg-[#101B36] text-slate-900 dark:text-[#F8FAFC] ${
+            className={`card-face card-face-front relative rounded-3xl overflow-hidden border-2 shadow-2xl bg-[#FFF8EA] dark:bg-[#10172A] text-[#10172A] dark:text-[#FFF8EA] ${
               isChance
-                ? 'border-[#F5C451] shadow-[#7C3AED]/25'
-                : 'border-[#06B6D4] shadow-[#06B6D4]/25'
+                ? 'border-[#F4C76B] shadow-[#6941C6]/25'
+                : 'border-[#24D6C5] shadow-[#24D6C5]/25'
             }`}
           >
             {/* Card Header */}
             <div
               className={`px-5 py-3.5 text-white flex items-center justify-between gap-2 ${
                 isChance
-                  ? 'bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#D97706]'
-                  : 'bg-gradient-to-r from-[#0891B2] via-[#06B6D4] to-[#10B981]'
+                  ? 'bg-gradient-to-r from-[#6941C6] via-[#3987FF] to-[#D97706]'
+                  : 'bg-gradient-to-r from-[#3987FF] via-[#24D6C5] to-[#17B890]'
               }`}
             >
               <div className="flex items-center gap-2 font-display font-bold text-xs sm:text-sm tracking-wide min-w-0">
@@ -320,8 +320,8 @@ export const CardRevealModal: React.FC<CardRevealModalProps> = ({
                     }}
                     className={`w-full py-3.5 px-6 rounded-xl text-white font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer disabled:opacity-60 ${
                       isChance
-                        ? 'bg-gradient-to-r from-[#7C3AED] to-[#F59E0B] hover:brightness-110'
-                        : 'bg-gradient-to-r from-[#06B6D4] to-[#10B981] hover:brightness-110'
+                        ? 'bg-gradient-to-r from-[#6941C6] to-[#F4C76B] hover:brightness-110'
+                        : 'bg-gradient-to-r from-[#3987FF] to-[#17B890] hover:brightness-110'
                     }`}
                   >
                     {t.continueBtn}

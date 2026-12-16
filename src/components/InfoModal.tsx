@@ -24,21 +24,21 @@ export const InfoModal: React.FC<InfoModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060B18]/75"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1120]/84"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-lg rounded-2xl bg-[#FFFDF9] dark:bg-[#101B36] border border-slate-200 dark:border-[#243258] shadow-2xl p-6 space-y-4">
+      <div className="w-full max-w-lg rounded-2xl bg-[#FFF8EA] dark:bg-[#10172A] border border-[#DCE3F0] dark:border-[#27355A] shadow-2xl p-6 space-y-4">
         <div className="flex items-center justify-between gap-4">
-          <h3 className="text-xl font-bold text-slate-900 dark:text-[#F8FAFC] font-display">
+          <h3 className="text-xl font-bold text-[#10172A] dark:text-[#FFF8EA] font-display">
             {title}
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="p-2 rounded-lg text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#192852] cursor-pointer"
+            className="p-2 rounded-lg text-slate-500 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -52,7 +52,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] hover:brightness-110 text-white text-sm font-semibold transition-all cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6941C6] via-[#3987FF] to-[#24D6C5] hover:brightness-110 text-white text-sm font-semibold transition-all cursor-pointer"
           >
             {closeLabel}
           </button>

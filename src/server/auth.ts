@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { AVATAR_OPTIONS, PLAYER_COLORS } from '../shared/boardData';
+import { AVATAR_OPTIONS, PLAYER_COLORS, TOKEN_OPTIONS } from '../shared/boardData';
+import { TokenType } from '../shared/types';
 
 export function generateGuestId(): string {
   return `g_${crypto.randomBytes(8).toString('hex')}`;
@@ -45,6 +46,10 @@ export function isValidAvatar(avatarId: unknown): avatarId is string {
 
 export function isValidColor(color: unknown): color is string {
   return typeof color === 'string' && PLAYER_COLORS.some((c) => c.hex === color);
+}
+
+export function isValidToken(tokenId: unknown): tokenId is TokenType {
+  return typeof tokenId === 'string' && TOKEN_OPTIONS.some((t) => t.id === tokenId);
 }
 
 export function generateRoomCode(): string {

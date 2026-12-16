@@ -1,6 +1,11 @@
 export type Language = 'en' | 'fr' | 'ar';
 export type ThemeMode = 'dark' | 'light';
 
+export type TokenType = 'car' | 'tophat' | 'ship' | 'dog' | 'rocket' | 'crown';
+export type DiceSkinId = 'ivory_classic' | 'royal_amethyst' | 'emerald_jade' | 'obsidian_gold';
+export type BoardThemeId = 'royal_navy' | 'emerald_club' | 'ivory_marble';
+export type QualityLevel = 'low' | 'medium' | 'high';
+
 export type ColorGroup =
   | 'brown'
   | 'lightblue'
@@ -55,6 +60,7 @@ export interface PlayerState {
   id: string;
   nickname: string;
   avatarId: string;
+  tokenId?: TokenType;
   color: string;
   isBot: boolean;
   isHost: boolean;
@@ -233,6 +239,7 @@ export interface RoomSummary {
     id: string;
     nickname: string;
     avatarId: string;
+    tokenId?: TokenType;
     color: string;
     isBot: boolean;
     isHost: boolean;
@@ -259,6 +266,7 @@ export interface GuestProfile {
   token: string;
   nickname: string;
   avatarId: string;
+  tokenId?: TokenType;
   color: string;
 }
 

@@ -497,6 +497,13 @@ async function startServer() {
     res.json({ ok: true });
   });
 
+  app.get('/google1665aff224b65745.html', (_req, res) => {
+    res
+      .status(200)
+      .type('text/html; charset=utf-8')
+      .send('google-site-verification: google1665aff224b65745.html');
+  });
+
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

@@ -183,6 +183,32 @@ export const CHANCE_CARDS: CardEffectData[] = [
     effectSummary: { en: 'Pay $50 to Each Player', fr: '$50 à Chaque Joueur', ar: 'ادفع $50 لكل لاعب' },
     action: { type: 'each_player', amount: -50 },
   },
+  {
+    id: 'ch_plaka',
+    deck: 'chance',
+    icon: 'property',
+    titles: { en: 'Aegean Investment Tour', fr: 'Tournée Égéenne', ar: 'جولة استثمارية في أثينا' },
+    descriptions: {
+      en: 'Advance to Plaka Athens. If you pass GO, collect $200.',
+      fr: 'Avancez jusqu’à Plaka Athènes. Si vous passez DÉPART, recevez $200.',
+      ar: 'تقدم إلى بلاكا أثينا. إذا مررت بالانطلاق احصل على $200.',
+    },
+    effectSummary: { en: 'Advance to Plaka Athens', fr: 'Aller à Plaka Athènes', ar: 'تقدم لبلاكا أثينا' },
+    action: { type: 'move', spaceIndex: 6, collectGo: true },
+  },
+  {
+    id: 'ch_stimulus',
+    deck: 'chance',
+    icon: 'cash_in',
+    titles: { en: 'Metro Innovation Grant', fr: 'Prime d’Innovation', ar: 'منحة الابتكار الحضري' },
+    descriptions: {
+      en: 'Your smart-city transit initiative earns a $100 bonus from the bank.',
+      fr: 'Votre projet urbain remporte un bonus de $100 de la banque.',
+      ar: 'حصل مشروعك الحضري الذكي على مكافأة $100 من البنك.',
+    },
+    effectSummary: { en: 'Receive +$100', fr: 'Recevez +$100', ar: 'تحصل على +$100' },
+    action: { type: 'cash', amount: 100 },
+  },
 ];
 
 export const COMMUNITY_CARDS: CardEffectData[] = [
@@ -367,6 +393,32 @@ export const COMMUNITY_CARDS: CardEffectData[] = [
     },
     effectSummary: { en: 'Receive +$10', fr: 'Recevez +$10', ar: 'تحصل على +$10' },
     action: { type: 'cash', amount: 10 },
+  },
+  {
+    id: 'cc_tax_refund',
+    deck: 'community',
+    icon: 'cash_in',
+    titles: { en: 'Municipal Tax Rebate', fr: 'Remboursement Fiscal', ar: 'استرداد ضريبي' },
+    descriptions: {
+      en: 'City treasury issues an annual tax rebate. Collect $20.',
+      fr: 'La trésorerie municipale vous verse un remboursement de $20.',
+      ar: 'تمنحك الخزينة البلدية استرداداً ضريبياً قدره $20.',
+    },
+    effectSummary: { en: 'Receive +$20', fr: 'Recevez +$20', ar: 'تحصل على +$20' },
+    action: { type: 'cash', amount: 20 },
+  },
+  {
+    id: 'cc_charity',
+    deck: 'community',
+    icon: 'gala',
+    titles: { en: 'Civic Patronage Fund', fr: 'Fonds de Mécénat', ar: 'صندوق الرعاية المدنية' },
+    descriptions: {
+      en: 'Sponsor the civic conservatory opening. Pay $50 to the bank.',
+      fr: 'Parrainez l’inauguration du conservatoire. Payez $50 à la banque.',
+      ar: 'ادعم افتتاح المركز الثقافي بدفع $50 للبنك.',
+    },
+    effectSummary: { en: 'Pay -$50', fr: 'Payez -$50', ar: 'ادفع -$50' },
+    action: { type: 'cash', amount: -50 },
   },
 ];
 
