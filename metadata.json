@@ -1,0 +1,8 @@
+{
+  "name": "Monopoly Online",
+  "description": "Play the classic property-trading board game online with friends in real-time with no account required.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
